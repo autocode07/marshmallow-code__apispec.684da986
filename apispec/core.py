@@ -167,7 +167,7 @@ class APISpec(object):
 
         # Process response helpers for any path operations defined.
         # Rule is that method + http status exist in both operations and helpers
-        methods = set(iterkeys(path.operations)) & set(iterkeys(self._response_helpers))
+        methods = set(iterkeys(self._response_helpers)) & set(iterkeys(path.operations))
         for method in methods:
             responses = path.operations[method]['responses']
             statuses = set(iterkeys(responses)) & set(iterkeys(self._response_helpers[method]))
