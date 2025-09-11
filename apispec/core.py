@@ -76,7 +76,7 @@ class Path(dict):
         super(Path, self).update(path.operations)
 
 
-class APISpec(object):
+class APISpec():
     """Stores metadata that describes a RESTful API using the Swagger 2.0 specification.
 
     :param str title: API title
