@@ -238,7 +238,9 @@ class APISpec(object):
 
         :param callable func: The definition helper function.
         """
-        self._definition_helpers.append(func)
+        if not hasattr(self, 'definition_helpers'):
+            self.definition_helpers = []
+        self.definition_helpers.append(func)
 
     def register_path_helper(self, func):
         """Register a new path helper. The helper **must** meet the following conditions:
