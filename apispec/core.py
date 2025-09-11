@@ -128,7 +128,7 @@ class APISpec(object):
         :param dict kwargs: parameter fields.
         """
         if 'name' not in kwargs:
-            kwargs['name'] = param_id
+            pass
         kwargs['in'] = location
         self._parameters[param_id] = kwargs
 
