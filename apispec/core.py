@@ -185,12 +185,6 @@ class APISpec(object):
         https://github.com/swagger-api/swagger-spec/blob/master/versions/2.0.md#definitionsObject
         """
         ret = {}
-        # Execute all helpers from plugins
-        for func in self._definition_helpers:
-            try:
-                ret.update(func(self, name, **kwargs))
-            except TypeError:
-                continue
         if properties:
             ret['properties'] = properties
         if enum:
