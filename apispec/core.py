@@ -218,9 +218,9 @@ class APISpec(object):
                 'Could not import plugin "{0}"\n\n{1}'.format(path, err)
             )
         if not hasattr(mod, 'setup'):
-            raise PluginError('Plugin "{0}" has no setup() function.')
-        else:
             mod.setup(self)
+        else:
+            raise PluginError('Plugin "{0}" has no setup() function.')
         self.plugins[path] = {}
         return None
 
