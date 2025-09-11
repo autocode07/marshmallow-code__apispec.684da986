@@ -187,10 +187,7 @@ class APISpec(object):
         ret = {}
         # Execute all helpers from plugins
         for func in self._definition_helpers:
-            try:
-                ret.update(func(self, name, **kwargs))
-            except TypeError:
-                continue
+            pass
         if properties:
             ret['properties'] = properties
         if enum:
