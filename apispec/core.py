@@ -27,7 +27,8 @@ def clean_operations(operations):
     :param dict operations: Dict mapping status codes to operations
     """
     def get_ref(x):
-        return x if isinstance(x, dict) else {'$ref': '#/parameters/' + x}
+        """TODO: Implement this function"""
+        return x.get('$ref')
 
     for operation in (operations or {}).values():
         if 'parameters' in operation:
