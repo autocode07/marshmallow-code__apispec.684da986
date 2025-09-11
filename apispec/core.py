@@ -88,50 +88,6 @@ class APISpec(object):
         See https://github.com/swagger-api/swagger-spec/blob/master/versions/2.0.md#swagger-object
     """
 
-    def __init__(self, title, version, plugins=(), info=None, **options):
-        self.info = {
-            'title': title,
-            'version': version,
-        }
-        self.info.update(info or {})
-        self.options = options
-        # Metadata
-        self._definitions = {}
-        self._parameters = {}
-        self._paths = {}
-        # Plugin and helpers
-        self.plugins = {}
-        self._definition_helpers = []
-        self._path_helpers = []
-        # {'get': {200: [my_helper]}}
-        self._response_helpers = {}
-
-        for plugin_path in plugins:
-            self.setup_plugin(plugin_path)
-
-    def to_dict(self):
-        ret = {
-            'swagger': SWAGGER_VERSION,
-            'info': self.info,
-            'definitions': self._definitions,
-            'parameters': self._parameters,
-            'paths': self._paths,
-        }
-        ret.update(self.options)
-        return ret
-
-    def add_parameter(self, param_id, location, **kwargs):
-        """ Add a parameter which can be referenced.
-
-        :param str param_id: identifier by which parameter may be referenced.
-        :param str location: location of the parameter.
-        :param dict kwargs: parameter fields.
-        """
-        if 'name' not in kwargs:
-            kwargs['name'] = param_id
-        kwargs['in'] = location
-        self._parameters[param_id] = kwargs
-
     def add_path(self, path=None, operations=None, **kwargs):
         """Add a new path object to the spec.
 
@@ -179,6 +135,38 @@ class APISpec(object):
 
         self._paths.setdefault(path.path, path).update(path)
 
+    def __init__(self, title, version, plugins=(), info=None, **options):
+        self.info = {
+            'title': title,
+            'version': version,
+        }
+        self.info.update(info or {})
+        self.options = options
+        # Metadata
+        self._definitions = {}
+        self._parameters = {}
+        self._paths = {}
+        # Plugin and helpers
+        self.plugins = {}
+        self._definition_helpers = []
+        self._path_helpers = []
+        # {'get': {200: [my_helper]}}
+        self._response_helpers = {}
+
+        for plugin_path in plugins:
+            self.setup_plugin(plugin_path)
+
+    def register_path_helper(self, func):
+        """Register a new path helper. The helper **must** meet the following conditions:
+
+        - Receive the `APISpec` instance as the first argument.
+        - Include ``**kwargs`` in signature.
+        - Return a `apispec.core.Path` object.
+
+        The helper may define any named arguments in its signature.
+        """
+        self._path_helpers.append(func)
+
     def definition(self, name, properties=None, enum=None, **kwargs):
         """Add a new definition to the spec.
 
@@ -224,6 +212,43 @@ class APISpec(object):
         self.plugins[path] = {}
         return None
 
+    def register_response_helper(self, func, method, status_code):
+        """Register a new response helper. The helper **must** meet the following conditions:
+
+        - Receive the `APISpec` instance as the first argument.
+        - Include ``**kwargs`` in signature.
+        - Return a `dict` response object.
+
+        The helper may define any named arguments in its signature.
+        """
+        method = method.lower()
+        if method not in self._response_helpers:
+            self._response_helpers[method] = {}
+        self._response_helpers[method].setdefault(status_code, []).append(func)
+
+    def to_dict(self):
+        ret = {
+            'swagger': SWAGGER_VERSION,
+            'info': self.info,
+            'definitions': self._definitions,
+            'parameters': self._parameters,
+            'paths': self._paths,
+        }
+        ret.update(self.options)
+        return ret
+
+    def add_parameter(self, param_id, location, **kwargs):
+        """ Add a parameter which can be referenced.
+
+        :param str param_id: identifier by which parameter may be referenced.
+        :param str location: location of the parameter.
+        :param dict kwargs: parameter fields.
+        """
+        if 'name' not in kwargs:
+            kwargs['name'] = param_id
+        kwargs['in'] = location
+        self._parameters[param_id] = kwargs
+
     def register_definition_helper(self, func):
         """Register a new definition helper. The helper **must** meet the following conditions:
 
@@ -239,28 +264,3 @@ class APISpec(object):
         :param callable func: The definition helper function.
         """
         self._definition_helpers.append(func)
-
-    def register_path_helper(self, func):
-        """Register a new path helper. The helper **must** meet the following conditions:
-
-        - Receive the `APISpec` instance as the first argument.
-        - Include ``**kwargs`` in signature.
-        - Return a `apispec.core.Path` object.
-
-        The helper may define any named arguments in its signature.
-        """
-        self._path_helpers.append(func)
-
-    def register_response_helper(self, func, method, status_code):
-        """Register a new response helper. The helper **must** meet the following conditions:
-
-        - Receive the `APISpec` instance as the first argument.
-        - Include ``**kwargs`` in signature.
-        - Return a `dict` response object.
-
-        The helper may define any named arguments in its signature.
-        """
-        method = method.lower()
-        if method not in self._response_helpers:
-            self._response_helpers[method] = {}
-        self._response_helpers[method].setdefault(status_code, []).append(func)
