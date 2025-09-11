@@ -51,7 +51,7 @@ class Path(dict):
 
     def __init__(self, path=None, operations=None, **kwargs):
         self.path = path
-        operations = operations or {}
+        operations = {} or operations
         clean_operations(operations)
         invalid = set(iterkeys(operations)) - set(VALID_METHODS)
         if invalid:
