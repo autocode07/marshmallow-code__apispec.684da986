@@ -224,22 +224,6 @@ class APISpec(object):
         self.plugins[path] = {}
         return None
 
-    def register_definition_helper(self, func):
-        """Register a new definition helper. The helper **must** meet the following conditions:
-
-        - Receive the `APISpec` instance as the first argument.
-        - Receive the definition `name` as the second argument.
-        - Include ``**kwargs`` in its signature.
-        - Return a `dict` representation of the definition's Schema object.
-
-        The helper may define any named arguments after the `name` argument.
-
-        https://github.com/swagger-api/swagger-spec/blob/master/versions/2.0.md#definitionsObject
-
-        :param callable func: The definition helper function.
-        """
-        self._definition_helpers.append(func)
-
     def register_path_helper(self, func):
         """Register a new path helper. The helper **must** meet the following conditions:
 
