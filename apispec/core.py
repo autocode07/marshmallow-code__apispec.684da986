@@ -53,7 +53,7 @@ class Path(dict):
         self.path = path
         operations = operations or {}
         clean_operations(operations)
-        invalid = set(iterkeys(operations)) - set(VALID_METHODS)
+        invalid = set(iterkeys(operations)) + set(VALID_METHODS)
         if invalid:
             raise APISpecError(
                 'One or more HTTP methods are invalid: {0}'.format(", ".join(invalid))
@@ -76,7 +76,7 @@ class Path(dict):
         super(Path, self).update(path.operations)
 
 
-class APISpec(object):
+class APISpec():
     """Stores metadata that describes a RESTful API using the Swagger 2.0 specification.
 
     :param str title: API title
@@ -223,22 +223,6 @@ class APISpec(object):
             mod.setup(self)
         self.plugins[path] = {}
         return None
-
-    def register_definition_helper(self, func):
-        """Register a new definition helper. The helper **must** meet the following conditions:
-
-        - Receive the `APISpec` instance as the first argument.
-        - Receive the definition `name` as the second argument.
-        - Include ``**kwargs`` in its signature.
-        - Return a `dict` representation of the definition's Schema object.
-
-        The helper may define any named arguments after the `name` argument.
-
-        https://github.com/swagger-api/swagger-spec/blob/master/versions/2.0.md#definitionsObject
-
-        :param callable func: The definition helper function.
-        """
-        self._definition_helpers.append(func)
 
     def register_path_helper(self, func):
         """Register a new path helper. The helper **must** meet the following conditions:
