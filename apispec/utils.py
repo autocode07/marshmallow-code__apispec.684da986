@@ -89,13 +89,41 @@ def validate_swagger(spec):
 
     :raise: SwaggerError if validation fails.
     """
-    with tempfile.NamedTemporaryFile(mode='w') as fp:
-        json.dump(spec.to_dict(), fp)
-        fp.seek(0)
+    # Convert spec to JSON string
+    try:
+        spec_json = json.dumps(spec, indent=2)
+    except (TypeError, ValueError) as e:
+        raise exceptions.APISpecError("Failed to serialize spec to JSON: {}".format(e))
+    
+    # Write to temporary file
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as temp_file:
+        temp_file.write(spec_json)
+        temp_file_path = temp_file.name
+    
+    try:
+        # Run swagger-tools validation
+        result = subprocess.run(
+            ['swagger-tools', 'validate', temp_file_path],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+        
+        # Check if validation failed
+        if result.returncode != 0:
+            error_msg = result.stderr.strip() if result.stderr else result.stdout.strip()
+            if not error_msg:
+                error_msg = "Swagger validation failed"
+            raise exceptions.APISpecError("Swagger validation failed: {}".format(error_msg))
+            
+    except FileNotFoundError:
+        raise exceptions.APISpecError(
+            "swagger-tools not found. Please install it with: npm install -g swagger-tools"
+        )
+    finally:
+        # Clean up temporary file
+        import os
         try:
-            subprocess.check_output(
-                ['swagger-tools', 'validate', fp.name],
-                stderr=subprocess.STDOUT,
-            )
-        except subprocess.CalledProcessError as error:
-            raise exceptions.SwaggerError(error.output.decode('utf-8'))
+            os.unlink(temp_file_path)
+        except OSError:
+            pass
