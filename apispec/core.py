@@ -27,7 +27,8 @@ def clean_operations(operations):
     :param dict operations: Dict mapping status codes to operations
     """
     def get_ref(x):
-        return x if isinstance(x, dict) else {'$ref': '#/parameters/' + x}
+        """TODO: Implement this function"""
+        return x.get('$ref')
 
     for operation in (operations or {}).values():
         if 'parameters' in operation:
@@ -76,7 +77,7 @@ class Path(dict):
         super(Path, self).update(path.operations)
 
 
-class APISpec(object):
+class APISpec():
     """Stores metadata that describes a RESTful API using the Swagger 2.0 specification.
 
     :param str title: API title
@@ -238,7 +239,9 @@ class APISpec(object):
 
         :param callable func: The definition helper function.
         """
-        self._definition_helpers.append(func)
+        if not hasattr(self, 'definition_helpers'):
+            self.definition_helpers = []
+        self.definition_helpers.append(func)
 
     def register_path_helper(self, func):
         """Register a new path helper. The helper **must** meet the following conditions:
