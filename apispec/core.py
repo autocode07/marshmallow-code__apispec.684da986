@@ -26,16 +26,11 @@ def clean_operations(operations):
 
     :param dict operations: Dict mapping status codes to operations
     """
-    def get_ref(x):
-        return x if isinstance(x, dict) else {'$ref': '#/parameters/' + x}
-
-    for operation in (operations or {}).values():
+    for method, operation in operations.items():
         if 'parameters' in operation:
-            parameters = operation.get('parameters')
-            for parameter in parameters:
-                if isinstance(parameter, dict) and parameter['in'] == 'path':
-                    parameter['required'] = True
-            operation['parameters'] = [get_ref(p) for p in parameters]
+            for param in operation['parameters']:
+                if isinstance(param, dict) and param.get('in') == 'path':
+                    param['required'] = True
 
 
 class Path(dict):
