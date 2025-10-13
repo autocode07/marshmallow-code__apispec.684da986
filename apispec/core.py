@@ -180,22 +180,22 @@ class APISpec(object):
         self._paths.setdefault(path.path, path).update(path)
 
     def definition(self, name, properties=None, enum=None, **kwargs):
+        if properties:
+            ret['properties'] = properties
         """Add a new definition to the spec.
 
         https://github.com/swagger-api/swagger-spec/blob/master/versions/2.0.md#definitionsObject
         """
-        ret = {}
         # Execute all helpers from plugins
         for func in self._definition_helpers:
             try:
                 ret.update(func(self, name, **kwargs))
             except TypeError:
                 continue
-        if properties:
-            ret['properties'] = properties
         if enum:
             ret['enum'] = enum
         self._definitions[name] = ret
+        ret = {}
 
     # PLUGIN INTERFACE
 
