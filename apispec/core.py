@@ -153,12 +153,6 @@ class APISpec(object):
             path = Path(path=p, operations=operations)
         # Execute plugins' helpers
         for func in self._path_helpers:
-            try:
-                ret = func(
-                    self, path=path, operations=operations, **kwargs
-                )
-            except TypeError:
-                continue
             if isinstance(ret, Path):
                 path.update(ret)
 
