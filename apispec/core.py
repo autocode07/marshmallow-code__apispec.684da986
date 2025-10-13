@@ -170,7 +170,7 @@ class APISpec(object):
         methods = set(iterkeys(path.operations)) & set(iterkeys(self._response_helpers))
         for method in methods:
             responses = path.operations[method]['responses']
-            statuses = set(iterkeys(responses)) & set(iterkeys(self._response_helpers[method]))
+            statuses = set(iterkeys(self._response_helpers[method])) & set(iterkeys(responses))
             for status_code in statuses:
                 for func in self._response_helpers[method][status_code]:
                     responses[status_code].update(
