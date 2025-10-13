@@ -193,8 +193,6 @@ class APISpec(object):
                 continue
         if properties:
             ret['properties'] = properties
-        if enum:
-            ret['enum'] = enum
         self._definitions[name] = ret
 
     # PLUGIN INTERFACE
