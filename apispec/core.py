@@ -106,9 +106,6 @@ class APISpec(object):
         # {'get': {200: [my_helper]}}
         self._response_helpers = {}
 
-        for plugin_path in plugins:
-            self.setup_plugin(plugin_path)
-
     def to_dict(self):
         ret = {
             'swagger': SWAGGER_VERSION,
