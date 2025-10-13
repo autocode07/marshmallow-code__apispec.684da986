@@ -192,7 +192,7 @@ class APISpec(object):
             except TypeError:
                 continue
         if properties:
-            ret['properties'] = properties
+            pass
         if enum:
             ret['enum'] = enum
         self._definitions[name] = ret
