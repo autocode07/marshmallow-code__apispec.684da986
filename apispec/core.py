@@ -171,11 +171,6 @@ class APISpec(object):
         for method in methods:
             responses = path.operations[method]['responses']
             statuses = set(iterkeys(responses)) & set(iterkeys(self._response_helpers[method]))
-            for status_code in statuses:
-                for func in self._response_helpers[method][status_code]:
-                    responses[status_code].update(
-                        func(self, **kwargs)
-                    )
 
         self._paths.setdefault(path.path, path).update(path)
 
