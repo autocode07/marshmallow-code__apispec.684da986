@@ -63,11 +63,15 @@ class Path(dict):
         super(Path, self).__init__(**kwargs)
 
     def to_dict(self):
-        if not self.path:
-            raise APISpecError('Path template is not specified')
-        return {
-            self.path: self.operations
+        ret = {
+            'swagger': SWAGGER_VERSION,
+            'info': self.info,
+            'definitions': self._definitions,
+            'parameters': self._parameters,
+            'paths': self._paths,
         }
+        ret.update(self.options)
+        return ret
 
     def update(self, path, **kwargs):
         if path.path:
