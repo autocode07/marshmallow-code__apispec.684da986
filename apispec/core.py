@@ -26,16 +26,20 @@ def clean_operations(operations):
 
     :param dict operations: Dict mapping status codes to operations
     """
-    def get_ref(x):
-        return x if isinstance(x, dict) else {'$ref': '#/parameters/' + x}
-
-    for operation in (operations or {}).values():
+    for operation in operations.values():
         if 'parameters' in operation:
-            parameters = operation.get('parameters')
-            for parameter in parameters:
-                if isinstance(parameter, dict) and parameter['in'] == 'path':
-                    parameter['required'] = True
-            operation['parameters'] = [get_ref(p) for p in parameters]
+            for param in operation['parameters']:
+                # Handle parameter references (global parameters)
+                if '$ref' in param:
+                    # This is a reference to a global parameter
+                    # For now, we'll leave references as-is since we don't have access
+                    # to the global parameters definition here
+                    continue
+                
+                # Handle inline parameter definitions
+                if param.get('in') == 'path':
+                    # Path parameters must be required according to Swagger spec
+                    param['required'] = True
 
 
 class Path(dict):
@@ -63,11 +67,7 @@ class Path(dict):
         super(Path, self).__init__(**kwargs)
 
     def to_dict(self):
-        if not self.path:
-            raise APISpecError('Path template is not specified')
-        return {
-            self.path: self.operations
-        }
+        return dict(self)
 
     def update(self, path, **kwargs):
         if path.path:
