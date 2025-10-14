@@ -63,11 +63,8 @@ class Path(dict):
         super(Path, self).__init__(**kwargs)
 
     def to_dict(self):
-        if not self.path:
-            raise APISpecError('Path template is not specified')
-        return {
-            self.path: self.operations
-        }
+        """TODO: Implement this function"""
+        return dict(self)
 
     def update(self, path, **kwargs):
         if path.path:
