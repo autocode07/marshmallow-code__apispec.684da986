@@ -27,7 +27,17 @@ def clean_operations(operations):
     :param dict operations: Dict mapping status codes to operations
     """
     def get_ref(x):
-        return x if isinstance(x, dict) else {'$ref': '#/parameters/' + x}
+        """TODO: Implement this function"""
+        if isinstance(x, dict):
+            if '$ref' in x:
+                # Already a reference object
+                return x
+            else:
+                # Inline parameter definition
+                return x
+        else:
+            # String reference to a parameter, convert to $ref format
+            return {'$ref': '#/parameters/{0}'.format(x)}
 
     for operation in (operations or {}).values():
         if 'parameters' in operation:
